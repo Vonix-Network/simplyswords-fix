@@ -1,0 +1,20 @@
+# Gradle
+.gradle/
+build/
+
+# IDE
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+
+# Minecraft run data
+run/
+
+# Local upstream/development jars
+libs/
+
+# OS files
+.DS_Store
+Thumbs.db
