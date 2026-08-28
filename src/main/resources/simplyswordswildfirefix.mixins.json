@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "network.vonix.simplyswordswildfirefix.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "simplyswordswildfirefix.refmap.json",
+  "mixins": [
+    "WildfireEffectMixin"
+  ],
+  "server": [],
+  "client": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

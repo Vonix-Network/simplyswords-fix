@@ -1,0 +1,95 @@
+plugins {
+    id 'eclipse'
+    id 'idea'
+    id 'net.minecraftforge.gradle' version '5.1.77'
+    id 'org.spongepowered.mixin' version '0.7.38'
+}
+
+def modVersion = project.findProperty('mod_version') ?: '0.1.0'
+def forgeVersion = project.findProperty('forge_version') ?: '40.3.12'
+def minecraftVersion = project.findProperty('minecraft_version') ?: '1.18.2'
+
+def targetJar = file('libs/simplyswords-forge-1.40-1.18.2.jar')
+def expectedSha512 = 'd18a287d025038b81dff0b08e663b1b0dc3d3e03a65cd78b711f19088c8660bd6f6250eb3a13bb022cbfaeeb7bcadacf175d5a0fb6aedac164eee59061872f6b'
+
+version = modVersion
+group = 'network.vonix.simplyswordswildfirefix'
+archivesBaseName = 'simplyswords-wildfire-fix'
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+minecraft {
+    mappings channel: 'official', version: minecraftVersion
+    runs {
+        configureEach {
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'debug'
+            property 'mixin.env.remapRefMap', 'true'
+            property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
+            mods { simplyswordswildfirefix { source sourceSets.main } }
+        }
+        server { args '--nogui' }
+    }
+}
+
+mixin {
+    add sourceSets.main, 'simplyswordswildfirefix.refmap.json'
+    config 'simplyswordswildfirefix.mixins.json'
+}
+
+repositories {
+    mavenCentral()
+    flatDir { dirs 'libs' }
+}
+
+dependencies {
+    minecraft "net.minecraftforge:forge:${minecraftVersion}-${forgeVersion}"
+    compileOnly fg.deobf(files(targetJar))
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+}
+
+tasks.register('verifyTargetJar') {
+    inputs.file(targetJar)
+    doLast {
+        if (!targetJar.isFile()) {
+            throw new GradleException("Missing target jar: ${targetJar}")
+        }
+        def digest = java.security.MessageDigest.getInstance('SHA-512')
+        targetJar.withInputStream { stream ->
+            byte[] buffer = new byte[8192]
+            int read
+            while ((read = stream.read(buffer)) != -1) digest.update(buffer, 0, read)
+        }
+        def actual = digest.digest().collect { String.format('%02x', it) }.join()
+        if (actual != expectedSha512) {
+            throw new GradleException("Target checksum mismatch: expected ${expectedSha512}, got ${actual}")
+        }
+        logger.lifecycle("Verified Simply Swords target SHA-512: ${actual}")
+    }
+}
+
+tasks.named('compileJava').configure { dependsOn tasks.named('verifyTargetJar') }
+
+processResources {
+    def replaceProperties = [version: modVersion]
+    inputs.properties replaceProperties
+    filesMatching('META-INF/mods.toml') { expand replaceProperties }
+}
+
+jar {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    manifest {
+        attributes([
+            'Specification-Title': 'simplyswords-wildfire-fix',
+            'Specification-Vendor': 'Vonix-Network',
+            'Specification-Version': '1',
+            'Implementation-Title': project.name,
+            'Implementation-Version': project.version,
+            'Implementation-Vendor': 'Vonix-Network',
+            'MixinConfigs': 'simplyswordswildfirefix.mixins.json'
+        ])
+    }
+}
+
+jar.finalizedBy('reobfJar')

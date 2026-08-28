@@ -4,11 +4,11 @@ A standalone Forge 1.18.2 compatibility patch for Simply Swords `1.40-1.18.2`.
 
 ## Problem
 
-Simply Swords `WildfireEffect` assumes that `LivingEntity.getAttacker()` is always a player and casts it directly to `Player`. A non-player attacker, such as an Isle of Berk Night Fury, can therefore crash the server with a `ClassCastException` during effect ticking.
+Simply Swords `WildfireEffect` assumes that the `LivingEntity` returned by `getLastHurtByMob()` is always a player and casts it directly to `Player`. A non-player attacker, such as an Isle of Berk Night Fury, can therefore crash the server with a `ClassCastException` during effect ticking.
 
 ## Scope
 
-This mod adds a narrow Mixin guard that skips Wildfire's propagation logic when the attacker is not a player. Player-caused Wildfire behavior remains unchanged.
+This mod adds a narrow Mixin adaptation for the player-only assumption inside Wildfire. Player-caused behavior still uses Simply Swords' original friendly-fire check; non-player attackers retain Wildfire's configured radius, duration, entity scan, and fire application without executing the invalid `Player` cast.
 
 The patch:
 
@@ -23,7 +23,13 @@ This project is in early development. The initial development version is `0.1.0`
 
 ## Building
 
-Build instructions will be added with the Gradle project scaffold. The release build must be validated against the exact target Simply Swords artifact before publication.
+Use Java 17 and the included Gradle wrapper:
+
+```sh
+JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64 ./gradlew build --no-daemon
+```
+
+The build verifies the pinned Simply Swords artifact before compilation. The target jar is developer-supplied and is not redistributed by this project.
 
 ## Installation
 
@@ -31,7 +37,7 @@ Until a release is published, no installable artifact is provided. Future releas
 
 ## License
 
-MIT. See [LICENSE](LICENSE) when the project license file is added.
+MIT. See [LICENSE](LICENSE).
 
 ## Related Projects
 
