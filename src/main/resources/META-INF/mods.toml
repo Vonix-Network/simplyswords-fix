@@ -1,7 +1,7 @@
 modLoader="javafml"
 loaderVersion="[40,)"
 license="MIT"
-issueTrackerURL="https://github.com/Vonix-Network/simplyswords-wildfire-fix/issues"
+issueTrackerURL="https://github.com/Vonix-Network/simplyswords-fix/issues"
 
 [[mods]]
 modId="simplyswordswildfirefix"
@@ -9,7 +9,7 @@ version="${version}"
 displayName="Simply Swords Wildfire Fix"
 authors="Vonix-Network"
 description='''
-Prevents Simply Swords 1.40-1.18.2 WildfireEffect from crashing when its attacker is not a player.
+Server-side fix for the Simply Swords 1.40-1.18.2 Wildfire crashes: the checkFriendlyFire NullPointerException that kicks players who log in with Wildfire active, and the ClassCastException when a non-player attacker applies Wildfire. Players do not need this mod installed.
 '''
 
 [[dependencies.simplyswordswildfirefix]]

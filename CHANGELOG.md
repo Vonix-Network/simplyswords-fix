@@ -7,22 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Added
+## [1.0.0] - 2026-12-01
 
-- Project documentation and initial compatibility-fix scope.
+First public release. Server-side only; players do not need this mod installed.
 
-### Changed
+### Fixed
 
-- Implemented behavior-preserving Wildfire handling for non-player attackers.
-- Aligned the development build with Forge `40.3.12`, the validation runtime version.
+- Wildfire effect tick `NullPointerException` in `HelperMethods.checkFriendlyFire` when the last-hurt-by attacker is gone, which kicked affected players with "Internal server error" on every join.
+- Wildfire effect tick `ClassCastException` when a non-player attacker (e.g. a dragon) applied Wildfire, from Simply Swords casting the attacker directly to `Player`.
 
-## [0.1.0] - Unreleased
+Player-caused behavior is unchanged and still uses Simply Swords' original friendly-fire check. Proven in production on the Claws of Berk server (Vonix Network).
 
-### Added
+## [0.1.0] - 2026-08-28
 
-- Initial development baseline for the Simply Swords Wildfire compatibility fix.
-- Defined support target: Simply Swords Forge `1.40-1.18.2` on Minecraft `1.18.2`.
-- Documented the non-player attacker cast failure and behavior-preserving Mixin adaptation.
+- Development baseline; never publicly released.
 
-[unreleased]: https://github.com/Vonix-Network/simplyswords-wildfire-fix/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/Vonix-Network/simplyswords-wildfire-fix/releases/tag/v0.1.0
+[unreleased]: https://github.com/Vonix-Network/simplyswords-fix/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/Vonix-Network/simplyswords-fix/releases/tag/v1.0.0
+[0.1.0]: https://github.com/Vonix-Network/simplyswords-fix/releases/tag/v0.1.0
